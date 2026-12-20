@@ -697,6 +697,24 @@ All planned phases (**Phases 0–15**) are **DONE**. Optional pre-demo / operati
   - 0 phases left.
 - Next step: Add your GitHub repo link to Slide 6 of the Vibe-A-Thon Round 1 PPT.
 
+### 2026-12-20 — Dynamic GitHub README & custom SVG banners
+- Status: DONE
+- Achieved:
+  - Created custom electric-lime/halftone-hills SVG hero (`docs/assets/readme-banner.svg`, subtle pulsing status dot) and footer (`docs/assets/readme-footer.svg`) matching AnnYojak's live website branding.
+  - Upgraded `README.md` with dynamic GitHub/tech shields.io badges, quick-jump nav, GitHub `[!IMPORTANT]` honest-engineering callout, Before/After table, HTML feature grid, 3 native Mermaid diagrams (end-to-end rescue workflow, batch lifecycle state machine, full-stack architecture), Unicode matching weight bars, urgency formula/bands table, verified test results (`43/43 pytest`, `18/18 Vitest`), 8-step demo flow, and collapsible Repository Tree / Demo Accounts / 27-endpoint API Reference sections.
+- Files created/modified/deleted:
+  - Created: `docs/assets/readme-banner.svg`, `docs/assets/readme-footer.svg`
+  - Modified: `README.md`, `docs/Memory.md`
+- Tests/checks run and actual results:
+  - Verified exact API endpoint count (27 rows) and SVG XML syntax; documentation/visual assets only (zero app code changed).
+- Bugs/blockers:
+  - None.
+- Decisions/assumptions:
+  - Kept all claims strictly honest with explicit disclaimers and zero fabricated metrics.
+- Remaining tasks:
+  - 0 phases left.
+- Next step: Preview the upgraded README on GitHub.
+
 ## 9. Required dated update template
 Append after every meaningful work session:
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" width="1200" height="120" role="img" aria-label="AnnYojak footer wave">
+  <defs>
+    <linearGradient id="limeFoot" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a8d946" />
+      <stop offset="50%" stop-color="#b9e55e" />
+      <stop offset="100%" stop-color="#92c832" />
+    </linearGradient>
+    <clipPath id="rFoot">
+      <rect width="1200" height="120" rx="22" ry="22" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#rFoot)">
+    <rect width="1200" height="120" fill="url(#limeFoot)" />
+    <text x="600" y="54" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.5" fill="#0d140a">AnnYojak — Turn Surplus Food Into Shared Good.</text>
+    <text x="600" y="84" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f3011">Built for Vibe-A-Thon PS 08  •  React + Flask + MongoDB + Leaflet  •  Star the repo if it inspired you ⭐</text>
+  </g>
+</svg>
