@@ -7,6 +7,8 @@ services:
     startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
     healthCheckPath: /api/health
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
       - key: FLASK_ENV
         value: production
       - key: FLASK_DEBUG
@@ -21,6 +23,8 @@ services:
         sync: false
       - key: MONGO_DB_NAME
         value: annyojak
+      - key: MONGO_CONNECT_TIMEOUT_MS
+        value: "10000"
       - key: CORS_ORIGINS
         sync: false
       - key: GEMINI_API_KEY

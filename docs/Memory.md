@@ -715,6 +715,23 @@ All planned phases (**Phases 0–15**) are **DONE**. Optional pre-demo / operati
   - 0 phases left.
 - Next step: Preview the upgraded README on GitHub.
 
+### 2026-12-20 — Render & MongoDB Atlas deployment config hardening
+- Status: DONE
+- Achieved:
+  - Updated `backend/requirements.txt` (`pymongo[srv]` for guaranteed `dnspython` SRV resolution on `mongodb+srv://` Atlas URIs).
+  - Updated `render.yaml` (`PYTHON_VERSION: 3.12.8` and `MONGO_CONNECT_TIMEOUT_MS: "10000"` to avoid cold-connect timeouts on MongoDB Atlas M0 free tier).
+- Files created/modified/deleted:
+  - Modified: `backend/requirements.txt`, `render.yaml`, `docs/Memory.md`
+- Tests/checks run and actual results:
+  - Confirmed `dnspython` is available locally (`True`); backend code unchanged (43/43 pytest passed previously).
+- Bugs/blockers:
+  - Awaiting user's MongoDB Atlas URI, Render/Vercel sign-in, and demo-mode preference for live deployment.
+- Decisions/assumptions:
+  - Kept `DEMO_MODE=false` as the safe Blueprint default; documented switching to `true` only for dedicated hackathon judge previews.
+- Remaining tasks:
+  - Deploy database (Atlas), API (Render), and frontend (Vercel).
+- Next step: User confirms Atlas URI & Demo Mode preference and connects Render/Vercel to `PushkarNagarmote-stack/AnnYojak`.
+
 ## 9. Required dated update template
 Append after every meaningful work session:
 
