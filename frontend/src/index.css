@@ -175,6 +175,20 @@
   background-color: #ffffff;
 }
 
+.scheme-light .bg-forest-50 {
+  background-color: #f3f9e4;
+}
+
+.scheme-light .bg-forest-100 {
+  background-color: #e8f5c8;
+}
+
+.scheme-light .text-forest-950,
+.scheme-light .text-forest-900,
+.scheme-light .text-forest-800 {
+  color: #171717;
+}
+
 .scheme-light .text-neutral-900,
 .phone-screen .text-neutral-900 {
   color: #171717;

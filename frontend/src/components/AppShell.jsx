@@ -99,6 +99,7 @@ export function AppShell({ title, subtitle, defaultRole = ROLES.DONOR, actions, 
             title={title}
             subtitle={subtitle}
             role={activeRole}
+            isSignedIn={Boolean(session?.id || session?.role)}
             actions={actions}
             onOpenMenu={() => setDrawerOpen(true)}
           />

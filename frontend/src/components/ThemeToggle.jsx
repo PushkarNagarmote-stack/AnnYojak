@@ -12,7 +12,7 @@ export function ThemeToggle({ floating = false, className = "" }) {
         onClick={toggleTheme}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        className={`fixed bottom-5 right-5 z-[9995] flex h-10 w-10 items-center justify-center rounded-full border border-border bg-frame text-ink shadow-lg opacity-50 transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 ${className}`}
+        className={`fixed bottom-4 right-4 z-[9995] flex h-9 w-9 items-center justify-center rounded-full border border-border bg-frame text-ink shadow-lg opacity-60 transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 sm:bottom-5 sm:right-5 sm:h-10 sm:w-10 ${className}`}
       >
         {isDark ? (
           <Sun className="h-4 w-4" aria-hidden="true" />

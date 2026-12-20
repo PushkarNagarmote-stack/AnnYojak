@@ -772,6 +772,30 @@ All planned phases (**Phases 0–15**) are **DONE**. Optional pre-demo / operati
   - None.
 - Next step: Confirm dark mode loads by default on `https://annyojak.vercel.app` (in an incognito window or after clearing `localStorage`).
 
+### 2026-12-20 — Live deployed QA audit & UI/UX polish fixes
+- Status: DONE (code fixes deployed; Atlas demo-data seeding still pending user command)
+- Achieved:
+  - Ran full live API + Chrome browser QA audit on `https://annyojak.vercel.app` (`1440×900` desktop + `390×844` mobile) and `https://annyojak-api.onrender.com`.
+  - Fixed **`/login` desktop 2-column grid collapse**: `<ViewportFrame />` was rendered inside `lg:grid lg:grid-cols-12` and consumed column 1, pushing the auth card onto row 2; moved `<ViewportFrame />` outside the grid wrapper and added `gap-10` on the left brand panel.
+  - Fixed **unauthenticated sidebar leakage** on `/map` and `/tracking`: `Sidebar` and `Header` no longer show fallback fake `ADMIN`/`DONOR` demo profiles or `DEMO ROLE SWITCH` when signed out; instead they show `"Signed Out / Guest Preview"` + a `Sign In` button.
+  - Fixed **dark-mode contrast** on `ErrorPanel` (`dark:bg-red-500/10`, crisp light text), `QUICK DEMO ENTRY` label (`dark:text-amber-300`), forced-light `.scheme-light` hero `StatusBadge` pills (`AVAILABLE`/`DELIVERED`), and inactive Spotlight carousel avatars/wordmarks.
+  - Fixed **mobile `390×844` Dashboard Preview clipping**: hid URL pill on `xs`, added `shrink-0 whitespace-nowrap` to `SAMPLE PREVIEW` & `89.2 / 100`, tucked `ThemeToggle` smaller on mobile with extra footer bottom padding, and aligned the 3 Role Workspace card subtitles (`min-h-[2.5rem]`).
+  - Fixed **Landing dropdown dismissal** (`Platform` / `Resources` now close on any outside `mousedown` and `Escape`), added `Rescue Chain` link to the mobile drawer, added `id`/`name`/`autoComplete` to the CTA email input, added `whitespace-nowrap px-2.5` to `LanguageSwitcher` Devanagari pills, and added EN/HI/MR translations for `Platform`, `Resources`, `FAQ`, hero headline, Spotlight title, FAQ title, and CTA banner title (100% key parity verified by `i18n.test.jsx`).
+- Files created/modified/deleted:
+  - Modified: `frontend/src/pages/LoginPage.jsx`, `frontend/src/pages/LandingPage.jsx`, `frontend/src/components/{ErrorPanel.jsx,LanguageSwitcher.jsx,Sidebar.jsx,Header.jsx,AppShell.jsx,ThemeToggle.jsx}`, `frontend/src/index.css`, `frontend/src/i18n/translations.js`, `docs/Memory.md`
+- Tests/checks run and actual results:
+  - Live API checks: Vercel SPA routes (`/`, `/donor`, `/login`, `/map`, `/tracking`, `/admin`) all HTTP `200`; Render `/api/health` HTTP `200` (`status: "ok"`, `database.connected: true`, `demo_mode: true`, CORS `https://annyojak.vercel.app`); `/api/urgency/rules` HTTP `200`; `POST /api/auth/demo-login` (`DONOR`/`RECIPIENT`/`ADMIN`) HTTP `404` because Atlas is empty (unseeded).
+  - Live browser audit (pre-fix): verified default Dark Mode, Leaflet `LocationPickerMap` (6/6 OSM tiles `200`), NO `ADMIN` self-registration option, FAQ toggle, Bento tabs, and `मरा` persistence; caught the bugs fixed above.
+  - Post-fix local checks: `npm --prefix frontend test` PASS (**5 files, 18 passed in 7.03s**), `npm --prefix frontend run lint` PASS (**0 errors, 0 warnings**), `npm --prefix frontend run build` PASS (**2,926 modules, 0 warnings**).
+- Bugs/blockers:
+  - **Remaining user step (critical for demo buttons):** Run `seed\run_seed.py --reset` against Atlas URI so `DONOR` / `RECIPIENT` / `ADMIN` Demo Login succeeds instead of `404` (authenticated `/donor`, `/recipient`, `/admin` live checks depend on seeded Atlas data).
+  - Non-blocking minor note: secondary Landing sub-copy (bento cards, FAQ answers, footer links) remains English under `हिं`/`मरा`; the primary nav, hero, badges, section titles, and page headers all translate.
+- Decisions/assumptions:
+  - Did not mutate production Atlas DB from agent side (no Atlas password stored locally).
+- Remaining tasks:
+  - User seeds MongoDB Atlas demo data once; optionally verify authenticated `/donor` → `/recipient` → `/admin` flow on `https://annyojak.vercel.app`.
+- Next step: Run `seed\run_seed.py --reset` against Atlas URI and test 1-click Demo Login on `https://annyojak.vercel.app`.
+
 ## 9. Required dated update template
 Append after every meaningful work session:
 

@@ -1,5 +1,5 @@
 import { NavLink, Link } from "react-router-dom";
-import { LogOut, RefreshCw, Repeat } from "lucide-react";
+import { LogIn, LogOut, RefreshCw, Repeat } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
@@ -20,6 +20,7 @@ export function Sidebar({
   const { t } = useLanguage();
   const navItems = NAV_ITEMS_BY_ROLE[role] || NAV_ITEMS_BY_ROLE[ROLES.DONOR];
   const roleMeta = ROLE_META[role] || ROLE_META[ROLES.DONOR];
+  const isSignedIn = Boolean(session?.id || session?.role);
 
   return (
     <aside
@@ -33,22 +34,32 @@ export function Sidebar({
       </div>
 
       <div className="border-b border-border px-4 py-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full bg-accent-lime px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-950">
-            {t("role.workspace", { role: t(`role.${roleMeta.key}`) })}
-          </span>
-          {session?.is_demo && (
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-urgency-amber">
-              {t("common.demo")}
+        {isSignedIn ? (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center rounded-full bg-accent-lime px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-950">
+                {t("role.workspace", { role: t(`role.${roleMeta.key}`) })}
+              </span>
+              {session?.is_demo && (
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  {t("common.demo")}
+                </span>
+              )}
+            </div>
+            <p className="mt-2 truncate text-sm font-semibold text-ink">
+              {session?.organization_name || "—"}
+            </p>
+            <p className="truncate text-xs text-ink-muted">{session?.name || "—"}</p>
+          </>
+        ) : (
+          <>
+            <span className="inline-flex items-center rounded-full border border-border bg-canvas px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+              Signed Out
             </span>
-          )}
-        </div>
-        <p className="mt-2 truncate text-sm font-semibold text-ink">
-          {session?.organization_name || roleMeta.sampleOrg}
-        </p>
-        <p className="truncate text-xs text-ink-muted">
-          {session?.name || roleMeta.sampleName}
-        </p>
+            <p className="mt-2 text-sm font-semibold text-ink">Guest Preview</p>
+            <p className="text-xs text-ink-muted">Sign in to access your workspace</p>
+          </>
+        )}
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -128,7 +139,7 @@ export function Sidebar({
           </button>
         </div>
 
-        {IS_DEMO_MODE && (
+        {IS_DEMO_MODE && isSignedIn && (
           <div className="rounded-xl border border-border bg-canvas p-2.5">
             <div className="mb-1.5 flex items-center gap-1.5 px-1 font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
               <Repeat className="h-3 w-3" aria-hidden="true" />
@@ -153,14 +164,25 @@ export function Sidebar({
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={onRequestSignOut}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-frame px-3 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-muted hover:text-ink"
-        >
-          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("common.exitWorkspace")}
-        </button>
+        {isSignedIn ? (
+          <button
+            type="button"
+            onClick={onRequestSignOut}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-frame px-3 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-muted hover:text-ink"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("common.exitWorkspace")}
+          </button>
+        ) : (
+          <Link
+            to="/login"
+            onClick={onNavigate}
+            className="btn-primary w-full py-2 text-xs"
+          >
+            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("common.signIn")}
+          </Link>
+        )}
       </div>
     </aside>
   );

@@ -218,9 +218,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas lg:grid lg:grid-cols-12 min-[851px]:p-2.5">
+    <div className="min-h-screen bg-canvas">
       <ViewportFrame />
-      <section className="scheme-light relative hidden flex-col justify-between overflow-hidden rounded-3xl bg-[#eef4f2] p-10 text-neutral-950 lg:col-span-5 lg:flex xl:p-14">
+      <div className="min-h-screen lg:grid lg:grid-cols-12 min-[851px]:p-2.5">
+      <section className="scheme-light relative hidden flex-col justify-between gap-10 overflow-hidden rounded-3xl bg-[#eef4f2] p-10 text-neutral-950 lg:col-span-5 lg:flex xl:p-14">
         <img
           src={heroHills}
           alt=""
@@ -377,8 +378,8 @@ export function LoginPage() {
 
                 {IS_DEMO_MODE && (
                   <div className="mt-7 border-t border-border pt-6">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
-                      <FlaskConical className="h-3.5 w-3.5 text-urgency-amber" aria-hidden="true" />
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                      <FlaskConical className="h-3.5 w-3.5 text-urgency-amber dark:text-amber-300" aria-hidden="true" />
                       <span>{t("auth.quickDemoTitle")}</span>
                     </div>
                     <p className="mt-1 text-xs text-ink-muted">
@@ -811,6 +812,7 @@ export function LoginPage() {
           </div>
         </div>
       </section>
+      </div>
       <ThemeToggle floating />
     </div>
   );

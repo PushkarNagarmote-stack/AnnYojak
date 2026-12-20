@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -133,6 +133,7 @@ export function LandingPage() {
   const [activeSpotlight, setActiveSpotlight] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [ctaEmail, setCtaEmail] = useState("");
+  const navRef = useRef(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -142,12 +143,21 @@ export function LandingPage() {
   }, []);
 
   useEffect(() => {
-    function onClickOutside() {
-      setOpenDropdown(null);
-    }
     if (!openDropdown) return;
-    window.addEventListener("click", onClickOutside);
-    return () => window.removeEventListener("click", onClickOutside);
+    function onPointerDown(event) {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setOpenDropdown(null);
+      }
+    }
+    function onKeyDown(event) {
+      if (event.key === "Escape") setOpenDropdown(null);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [openDropdown]);
 
   const spotlight = DEMO_SPOTLIGHTS[activeSpotlight];
@@ -253,7 +263,6 @@ export function LandingPage() {
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center min-[851px]:top-2.5">
         <div
           className="relative w-full max-w-5xl rounded-b-4xl bg-frame px-5 shadow-notch transition-all min-[851px]:max-w-[min(64rem,calc(100%-3rem))] max-[1200px]:min-[851px]:max-w-2xl"
-          onClick={(e) => e.stopPropagation()}
         >
           <div className="flex h-[72px] items-center justify-between gap-3 min-[851px]:h-20">
             <Link to="/" className="shrink-0 rounded-lg">
@@ -262,6 +271,7 @@ export function LandingPage() {
 
             {/* Desktop navigation */}
             <nav
+              ref={navRef}
               aria-label="Landing navigation"
               className="hidden items-center gap-1 min-[851px]:flex"
             >
@@ -274,7 +284,7 @@ export function LandingPage() {
                   aria-expanded={openDropdown === "platform"}
                   className="inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-muted hover:text-ink max-[1200px]:px-3"
                 >
-                  Platform
+                  {t("nav.platform")}
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform ${
                       openDropdown === "platform" ? "rotate-180" : ""
@@ -307,7 +317,7 @@ export function LandingPage() {
                   aria-expanded={openDropdown === "resources"}
                   className="inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-muted hover:text-ink max-[1200px]:px-3"
                 >
-                  Resources
+                  {t("nav.resources")}
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform ${
                       openDropdown === "resources" ? "rotate-180" : ""
@@ -404,6 +414,13 @@ export function LandingPage() {
                 >
                   {t("nav.rescueMap")}
                 </Link>
+                <Link
+                  to="/tracking"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-3 font-medium text-ink"
+                >
+                  {t("nav.rescueChain")}
+                </Link>
               </div>
               <div className="mt-4 flex items-center justify-between gap-3 pt-2">
                 <Link
@@ -453,9 +470,9 @@ export function LandingPage() {
               </span>
 
               <h1 className="mt-6 max-w-4xl text-5xl font-medium leading-[1.08] tracking-[-0.03em] text-black sm:text-6xl min-[851px]:text-7xl lg:text-[88px]">
-                Turn Surplus Food Into{" "}
+                {t("landing.heroLead")}{" "}
                 <span className="font-serif font-normal italic text-[#65931b]">
-                  Shared Good.
+                  {t("landing.heroAccent")}
                 </span>
               </h1>
 
@@ -489,16 +506,16 @@ export function LandingPage() {
             <div className="relative mx-auto mt-12 max-w-5xl sm:mt-16">
               <div className="overflow-hidden rounded-t-3xl border border-b-0 border-black/10 bg-white/95 shadow-2xl backdrop-blur">
                 {/* Browser chrome bar */}
-                <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 py-2.5">
-                  <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-3 py-2.5 sm:px-4">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-300" />
                   </div>
-                  <span className="rounded-full bg-white px-3 py-0.5 font-mono text-[11px] text-neutral-500 ring-1 ring-neutral-200">
-                    annyojak.app/donor/batches/preview
+                  <span className="hidden min-w-0 truncate rounded-full bg-white px-3 py-0.5 font-mono text-[11px] text-neutral-500 ring-1 ring-neutral-200 sm:inline-block">
+                    annyojak.vercel.app/donor/preview
                   </span>
-                  <span className="rounded-full bg-[#e8f5c8] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-900">
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-[#e8f5c8] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-900">
                     Sample Preview
                   </span>
                 </div>
@@ -552,7 +569,7 @@ export function LandingPage() {
                       <p className="text-sm font-semibold text-neutral-950">
                         #1 Aasha Community Kitchen (Demo)
                       </p>
-                      <span className="rounded-full bg-[#a8d946] px-2.5 py-0.5 font-mono text-xs font-bold text-neutral-950">
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-[#a8d946] px-2.5 py-0.5 font-mono text-xs font-bold text-neutral-950">
                         89.2 / 100
                       </span>
                     </div>
@@ -819,7 +836,7 @@ export function LandingPage() {
           <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="max-w-xl text-4xl font-medium leading-[1.1] tracking-[-0.025em] text-ink sm:text-5xl lg:text-6xl">
-                Built for local rescue teams
+                {t("landing.spotlightTitle")}
               </h2>
               <span className="rounded-full border border-border bg-canvas px-3 py-1 font-mono text-[11px] font-medium text-ink-muted">
                 Fictional Demo Scenarios
@@ -839,7 +856,7 @@ export function LandingPage() {
                       onClick={() => setActiveSpotlight(idx)}
                       title={item.name}
                       className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition-transform sm:h-16 sm:w-16 ${
-                        active ? "scale-110" : "opacity-60 hover:opacity-100"
+                        active ? "scale-110" : "opacity-80 hover:opacity-100"
                       }`}
                     >
                       {active && (
@@ -902,7 +919,7 @@ export function LandingPage() {
                   className={`text-left text-base font-semibold tracking-tight transition-opacity sm:text-lg ${
                     idx === activeSpotlight
                       ? "text-ink opacity-100"
-                      : "text-ink-muted opacity-35 hover:opacity-75"
+                      : "text-ink-muted opacity-60 hover:opacity-90"
                   }`}
                 >
                   {item.orgShort}
@@ -963,7 +980,7 @@ export function LandingPage() {
                     <h3 className="text-xl font-semibold tracking-tight text-ink">
                       {card.title}
                     </h3>
-                    <p className="mt-1 text-sm text-ink-muted">{card.subtitle}</p>
+                    <p className="mt-1 min-h-[2.5rem] text-sm text-ink-muted">{card.subtitle}</p>
 
                     <div className="mt-6 flex items-baseline gap-2">
                       <span className="text-4xl font-bold tracking-tight text-ink sm:text-5xl">
@@ -1014,7 +1031,7 @@ export function LandingPage() {
                 Frequently Asked Questions
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-5xl">
-                Everything you need to know
+                {t("landing.faqTitle")}
               </h2>
               <p className="mt-3 text-sm text-ink-muted sm:text-base">
                 Honest answers on matching rules, optional AI, privacy, and disclaimers.
@@ -1077,7 +1094,7 @@ export function LandingPage() {
 
               <div className="relative z-10 mx-auto max-w-2xl">
                 <h2 className="text-3xl font-medium leading-[1.08] tracking-[-0.025em] text-black sm:text-5xl lg:text-6xl">
-                  Start rescuing surplus food before its window closes
+                  {t("landing.ctaBannerTitle")}
                 </h2>
                 <p className="mt-4 text-sm text-neutral-800 sm:text-base">
                   Register a Donor kitchen or Recipient NGO in minutes — active immediately with
@@ -1091,7 +1108,10 @@ export function LandingPage() {
                   <div className="flex flex-1 items-center gap-2 px-2.5 py-1.5">
                     <Mail className="h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
                     <input
+                      id="cta-register-email"
+                      name="email"
                       type="email"
+                      autoComplete="email"
                       value={ctaEmail}
                       onChange={(e) => setCtaEmail(e.target.value)}
                       placeholder="Enter your org email"
@@ -1114,7 +1134,7 @@ export function LandingPage() {
       </main>
 
       {/* ==================== FULL-BLEED ELECTRIC LIME FOOTER ==================== */}
-      <footer className="relative rounded-t-[32px] bg-accent-lime pb-12 pt-36 text-neutral-950 min-[851px]:mx-2.5 min-[851px]:mb-2.5">
+      <footer className="relative rounded-t-[32px] bg-accent-lime pb-20 pt-36 text-neutral-950 sm:pb-12 min-[851px]:mx-2.5 min-[851px]:mb-2.5">
         <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <div className="md:col-span-5">

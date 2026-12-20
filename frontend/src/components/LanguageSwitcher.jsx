@@ -20,7 +20,7 @@ export function LanguageSwitcher({ className = "" }) {
             onClick={() => setLang(item.code)}
             aria-pressed={active}
             title={item.nativeName}
-            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+            className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-4 transition-colors ${
               active
                 ? "bg-accent-lime text-neutral-950"
                 : "text-ink-muted hover:bg-muted hover:text-ink"
