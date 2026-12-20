@@ -1,0 +1,207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+.scheme-light {
+  --background: #f5f5f5;
+  --frame: #ffffff;
+  --foreground: #0a0a0a;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --subtle: #737373;
+  --border: #e5e5e5;
+  --ring: #0066ff;
+  --accent: #a8d946;
+  --card-primary: #a8d946;
+  --card-secondary: #e8f5c8;
+  --card-foreground: #171717;
+  --card-foreground-muted: #525252;
+  --phone-screen: #f5f5f5;
+  --danger: #b91c1c;
+  --sidebar-width: 256px;
+  --header-height: 68px;
+}
+
+.dark {
+  --background: #141414;
+  --frame: #000000;
+  --foreground: #fafafa;
+  --muted: #171717;
+  --muted-foreground: #a3a3a3;
+  --subtle: #8f8f8f;
+  --border: #262626;
+  --ring: #3b82f6;
+  --accent: #a8d946;
+  --card-primary: #a8d946;
+  --card-secondary: #2a3a1a;
+  --card-foreground: #fafafa;
+  --card-foreground-muted: #d4d4d4;
+  --phone-screen: #f5f5f5;
+}
+
+/* Re-apply light scheme locally (e.g. Hero & CTA banner over halftone hills art) */
+.scheme-light {
+  color: #0a0a0a;
+}
+
+@layer base {
+  html {
+    font-family: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60;
+    background-color: var(--foreground);
+    color: var(--frame);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    background-color: var(--frame);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--muted);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--muted);
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-urgency-red px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .card {
+    @apply rounded-2xl border border-border shadow-card;
+    background-color: var(--frame);
+  }
+
+  .input-field {
+    @apply block w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-ink transition-colors focus:outline-none focus:ring-2;
+    background-color: var(--frame);
+    --tw-ring-color: rgba(168, 217, 70, 0.55);
+  }
+
+  .input-field::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .input-field:focus {
+    border-color: var(--accent);
+  }
+
+  .input-field:disabled {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+}
+
+/* Dark-mode adaptations for legacy neutral utility surfaces across dashboards */
+.dark .bg-white {
+  background-color: #0b0b0b;
+}
+
+.dark .bg-stone-50 {
+  background-color: #171717;
+}
+
+.dark .bg-stone-100 {
+  background-color: #1f1f1f;
+}
+
+.dark .bg-stone-200,
+.dark .hover\:bg-stone-100:hover,
+.dark .hover\:bg-stone-200\/70:hover {
+  background-color: #262626;
+}
+
+.dark .bg-forest-50,
+.dark .bg-forest-50\/50,
+.dark .bg-forest-50\/60,
+.dark .bg-forest-50\/70 {
+  background-color: rgba(168, 217, 70, 0.12);
+}
+
+.dark .bg-forest-100 {
+  background-color: rgba(168, 217, 70, 0.2);
+}
+
+.dark .text-forest-950,
+.dark .text-forest-900,
+.dark .text-forest-800 {
+  color: #d6f296;
+}
+
+.dark .text-forest-950\/85 {
+  color: rgba(214, 242, 150, 0.85);
+}
+
+.dark .text-stone-700,
+.dark .text-stone-800 {
+  color: #e5e5e5;
+}
+
+/* Preserve crisp light appearance inside forced-light hero / mockup phone screens */
+.scheme-light .bg-white,
+.phone-screen .bg-white {
+  background-color: #ffffff;
+}
+
+.scheme-light .text-neutral-900,
+.phone-screen .text-neutral-900 {
+  color: #171717;
+}
+
+.scheme-light .text-neutral-600 {
+  color: #525252;
+}
+
+/* Infinite marquee pause on hover */
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle halftone overlay dot pattern for hero/card polish */
+.bg-halftone-dots {
+  background-image: radial-gradient(rgba(10, 10, 10, 0.1) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

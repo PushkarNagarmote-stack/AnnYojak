@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: annyojak-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && pip install gunicorn
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: DEMO_MODE
+        value: "false"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_EXPIRES_HOURS
+        value: "24"
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB_NAME
+        value: annyojak
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: AI_TIMEOUT_SECONDS
+        value: "12"
+      - key: MATCH_WEIGHT_DISTANCE
+        value: "0.35"
+      - key: MATCH_WEIGHT_CAPACITY
+        value: "0.30"
+      - key: MATCH_WEIGHT_TIME
+        value: "0.25"
+      - key: MATCH_WEIGHT_AVAILABILITY
+        value: "0.10"
+      - key: EST_AVG_SPEED_KMH
+        value: "20"
+      - key: EST_HANDLING_BUFFER_MINUTES
+        value: "20"
