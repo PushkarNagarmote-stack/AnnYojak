@@ -46,6 +46,8 @@ class Config:
     MONGO_CONNECT_TIMEOUT_MS = int(os.getenv("MONGO_CONNECT_TIMEOUT_MS", "2000"))
 
     DEMO_MODE = _parse_bool(os.getenv("DEMO_MODE"), default=False)
+    DEMO_AUTO_SEED = _parse_bool(os.getenv("DEMO_AUTO_SEED"), default=True)
+    DEMO_SEED_24H = _parse_bool(os.getenv("DEMO_SEED_24H"), default=False)
 
     MATCH_WEIGHT_DISTANCE = float(os.getenv("MATCH_WEIGHT_DISTANCE", "0.35"))
     MATCH_WEIGHT_CAPACITY = float(os.getenv("MATCH_WEIGHT_CAPACITY", "0.30"))

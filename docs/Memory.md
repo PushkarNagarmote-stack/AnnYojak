@@ -796,6 +796,26 @@ All planned phases (**Phases 0–15**) are **DONE**. Optional pre-demo / operati
   - User seeds MongoDB Atlas demo data once; optionally verify authenticated `/donor` → `/recipient` → `/admin` flow on `https://annyojak.vercel.app`.
 - Next step: Run `seed\run_seed.py --reset` against Atlas URI and test 1-click Demo Login on `https://annyojak.vercel.app`.
 
+### 2026-12-20 — Automatic one-time demo seeding inside `/api/auth/demo-login`
+- Status: DONE (pushing to `main` for Render auto-deploy & live Atlas verification)
+- Achieved:
+  - Added `DEMO_AUTO_SEED` (default `true`, only active when `DEMO_MODE=true`) and `DEMO_SEED_24H` (default `false`) in `backend/app/config.py`.
+  - Updated `demo_login()` in `backend/app/routes/auth.py` with thread-safe (`_AUTO_SEED_LOCK`) lazy one-time auto-seeding via `seed_database(db, demo_mode=True, reset_demo=False, demo_24h=...)` strictly when zero `is_demo: true` users exist — so a fresh empty MongoDB Atlas deployment self-initializes indexes and all demo accounts/batches on first demo login while respecting intentional admin deactivation of existing demo users.
+  - Added 2 new real-MongoDB tests in `backend/tests/test_phase2_api.py` (`test_demo_login_auto_seeds_empty_db_and_respects_deactivation`, `test_demo_login_does_not_auto_seed_when_disabled`).
+  - Updated `README.md` pytest badge to `45/45`.
+- Files created/modified/deleted:
+  - Modified: `backend/app/config.py`, `backend/app/routes/auth.py`, `backend/tests/test_phase2_api.py`, `README.md`, `docs/Memory.md`
+- Tests/checks run and actual results:
+  - `backend\.venv\Scripts\python -m pytest -c backend/pytest.ini -v`: PASS — **45 passed in 47.33s, 0 warnings**.
+- Bugs/blockers:
+  - Waiting on Render auto-deploy after push to verify all 3 live demo logins against MongoDB Atlas.
+- Decisions/assumptions:
+  - Preserved `DEMO_MODE=false` as the safe `render.yaml` Blueprint default; auto-seed can never fire when `DEMO_MODE=false` (`403` returned before DB lookup).
+  - Kept `DEMO_SEED_24H` default `false` so authentic operating-hours enforcement remains intact; operators can set `DEMO_SEED_24H=true` on Render if evaluators test late at night (22:00–07:00 IST).
+- Remaining tasks:
+  - Verify live Render deploy seeds MongoDB Atlas and test `DONOR`, `RECIPIENT`, and `ADMIN` Demo Logins + live dashboards on `https://annyojak.vercel.app`.
+- Next step: Push to `main`, wait for Render deploy, and probe all 3 demo roles live.
+
 ## 9. Required dated update template
 Append after every meaningful work session:
 

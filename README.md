@@ -15,7 +15,7 @@
   <a href="https://github.com/PushkarNagarmote-stack/AnnYojak/stargazers">
     <img src="https://img.shields.io/github/stars/PushkarNagarmote-stack/AnnYojak?style=for-the-badge&color=a8d946&labelColor=0d140a" alt="GitHub Stars" />
   </a>
-  <img src="https://img.shields.io/badge/pytest-43%2F43%20passing-16a34a?style=for-the-badge&labelColor=0d140a" alt="Backend pytest 43/43 passing" />
+  <img src="https://img.shields.io/badge/pytest-45%2F45%20passing-16a34a?style=for-the-badge&labelColor=0d140a" alt="Backend pytest 45/45 passing" />
   <img src="https://img.shields.io/badge/Vitest-18%2F18%20passing-16a34a?style=for-the-badge&labelColor=0d140a" alt="Frontend Vitest 18/18 passing" />
 </p>
 

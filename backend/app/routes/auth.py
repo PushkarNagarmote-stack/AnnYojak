@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import math
 import re
+import threading
 from typing import Any
 
 from flask import Blueprint, current_app, g, jsonify, request
-from pymongo.errors import DuplicateKeyError
+from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from app.db import get_db
 from app.models.constants import (
@@ -27,6 +28,31 @@ auth_bp = Blueprint("auth", __name__)
 SELF_REGISTER_ROLES = (ROLE_DONOR, ROLE_RECIPIENT)
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _HHMM_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
+_AUTO_SEED_LOCK = threading.Lock()
+
+
+def _maybe_auto_seed_demo_data(db: Any) -> bool:
+    """Populate demo data once if DEMO_MODE is on and zero demo users exist."""
+    if not current_app.config.get("DEMO_MODE", False):
+        return False
+    if not current_app.config.get("DEMO_AUTO_SEED", True):
+        return False
+    if db[COLLECTION_USERS].count_documents({"is_demo": True}, limit=1) > 0:
+        return False
+
+    with _AUTO_SEED_LOCK:
+        # Re-check under lock so concurrent clicks don't seed twice.
+        if db[COLLECTION_USERS].count_documents({"is_demo": True}, limit=1) > 0:
+            return True
+        from seed.seed_data import seed_database
+
+        seed_database(
+            db,
+            demo_mode=True,
+            reset_demo=False,
+            demo_24h=bool(current_app.config.get("DEMO_SEED_24H", False)),
+        )
+        return True
 
 
 def _is_finite_number(value: Any) -> bool:
@@ -389,6 +415,25 @@ def demo_login():
         {"role": role, "is_demo": True, "is_active": True},
         sort=[("email", 1)],
     )
+    if user_doc is None:
+        try:
+            seeded = _maybe_auto_seed_demo_data(db)
+        except (PyMongoError, RuntimeError):
+            return (
+                jsonify(
+                    {
+                        "error": "Internal server error",
+                        "message": "Could not initialize demo dataset automatically.",
+                    }
+                ),
+                500,
+            )
+        if seeded:
+            user_doc = db[COLLECTION_USERS].find_one(
+                {"role": role, "is_demo": True, "is_active": True},
+                sort=[("email", 1)],
+            )
+
     if user_doc is None:
         return (
             jsonify(

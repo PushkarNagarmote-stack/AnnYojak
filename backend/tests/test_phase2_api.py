@@ -240,3 +240,66 @@ def test_batches_and_timeline_role_scoping(app, client):
     ]
     assert all(e["actor_organization_name"] for e in timeline["events"])
     assert client.get("/api/batches/not-an-id", headers=_auth_header(admin_token)).status_code == 400
+
+
+def test_demo_login_auto_seeds_empty_db_and_respects_deactivation():
+    empty_db_name = "annyojak_test_phase2_autoseed"
+
+    class AutoSeedConfig(Phase2TestConfig):
+        MONGO_DB_NAME = empty_db_name
+        DEMO_MODE = True
+        DEMO_AUTO_SEED = True
+
+    auto_app = create_app(AutoSeedConfig)
+    try:
+        with auto_app.app_context():
+            auto_app.extensions["mongo_client"].drop_database(empty_db_name)
+        auto_client = auto_app.test_client()
+
+        for role in (ROLE_DONOR, ROLE_RECIPIENT, ROLE_ADMIN):
+            resp = auto_client.post("/api/auth/demo-login", json={"role": role})
+            assert resp.status_code == 200
+            body = resp.get_json()
+            assert body["access_token"]
+            assert body["user"]["role"] == role
+            assert body["user"]["is_demo"] is True
+
+        with auto_app.app_context():
+            db = auto_app.extensions["mongo_db"]
+            assert db[COLLECTION_USERS].count_documents({"is_demo": True}) == 14
+            assert db[COLLECTION_RECIPIENT_PROFILES].count_documents({}) == 10
+            assert db[COLLECTION_FOOD_BATCHES].count_documents({"is_demo": True}) == 7
+            # Deactivating the sole demo admin must NOT trigger re-seeding.
+            db[COLLECTION_USERS].update_one(
+                {"role": ROLE_ADMIN, "is_demo": True}, {"$set": {"is_active": False}}
+            )
+
+        deactivated_resp = auto_client.post("/api/auth/demo-login", json={"role": ROLE_ADMIN})
+        assert deactivated_resp.status_code == 404
+    finally:
+        with auto_app.app_context():
+            auto_app.extensions["mongo_client"].drop_database(empty_db_name)
+
+
+def test_demo_login_does_not_auto_seed_when_disabled():
+    no_autoseed_db = "annyojak_test_phase2_noautoseed"
+
+    class NoAutoSeedConfig(Phase2TestConfig):
+        MONGO_DB_NAME = no_autoseed_db
+        DEMO_MODE = True
+        DEMO_AUTO_SEED = False
+
+    no_auto_app = create_app(NoAutoSeedConfig)
+    try:
+        with no_auto_app.app_context():
+            no_auto_app.extensions["mongo_client"].drop_database(no_autoseed_db)
+        no_auto_client = no_auto_app.test_client()
+
+        resp = no_auto_client.post("/api/auth/demo-login", json={"role": ROLE_DONOR})
+        assert resp.status_code == 404
+        with no_auto_app.app_context():
+            db = no_auto_app.extensions["mongo_db"]
+            assert db[COLLECTION_USERS].count_documents({}) == 0
+    finally:
+        with no_auto_app.app_context():
+            no_auto_app.extensions["mongo_client"].drop_database(no_autoseed_db)
