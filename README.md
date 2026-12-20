@@ -6,15 +6,17 @@
 
 <!-- Dynamic Repository & Stack Badges -->
 <p>
+  <a href="https://annyojak.vercel.app">
+    <img src="https://img.shields.io/badge/LIVE_DEMO-annyojak.vercel.app-a8d946?style=for-the-badge&labelColor=0d140a" alt="Live Demo" />
+  </a>
+  <a href="https://annyojak-api.onrender.com/api/health">
+    <img src="https://img.shields.io/badge/API-Render_Live-16a34a?style=for-the-badge&labelColor=0d140a" alt="Render API Live" />
+  </a>
   <a href="https://github.com/PushkarNagarmote-stack/AnnYojak/stargazers">
     <img src="https://img.shields.io/github/stars/PushkarNagarmote-stack/AnnYojak?style=for-the-badge&color=a8d946&labelColor=0d140a" alt="GitHub Stars" />
   </a>
-  <a href="https://github.com/PushkarNagarmote-stack/AnnYojak/commits/main">
-    <img src="https://img.shields.io/github/last-commit/PushkarNagarmote-stack/AnnYojak?style=for-the-badge&color=a8d946&labelColor=0d140a" alt="Last Commit" />
-  </a>
   <img src="https://img.shields.io/badge/pytest-43%2F43%20passing-16a34a?style=for-the-badge&labelColor=0d140a" alt="Backend pytest 43/43 passing" />
   <img src="https://img.shields.io/badge/Vitest-18%2F18%20passing-16a34a?style=for-the-badge&labelColor=0d140a" alt="Frontend Vitest 18/18 passing" />
-  <img src="https://img.shields.io/badge/i18n-EN%20%7C%20%E0%A4%B9%E0%A4%BF%E0%A4%82%20%7C%20%E0%A4%AE%E0%A4%B0%E0%A4%BE-a8d946?style=for-the-badge&labelColor=0d140a" alt="EN HI MR Multi-language" />
 </p>
 
 <p>
@@ -31,14 +33,14 @@
 
 <!-- Quick Navigation -->
 <p>
+  <a href="https://annyojak.vercel.app"><strong>🌐 Live App</strong></a> •
   <a href="#-why-annyojak"><strong>Why AnnYojak</strong></a> •
   <a href="#-core-features"><strong>Features</strong></a> •
   <a href="#-how-it-works"><strong>Workflow</strong></a> •
   <a href="#-urgency--matching-engine"><strong>Engines</strong></a> •
   <a href="#-architecture"><strong>Architecture</strong></a> •
   <a href="#-quick-start"><strong>Quick Start</strong></a> •
-  <a href="#-api-reference"><strong>API</strong></a> •
-  <a href="#-hackathon-demo-flow"><strong>Demo Flow</strong></a>
+  <a href="#-api-reference"><strong>API</strong></a>
 </p>
 
 </div>

@@ -732,6 +732,29 @@ All planned phases (**Phases 0–15**) are **DONE**. Optional pre-demo / operati
   - Deploy database (Atlas), API (Render), and frontend (Vercel).
 - Next step: User confirms Atlas URI & Demo Mode preference and connects Render/Vercel to `PushkarNagarmote-stack/AnnYojak`.
 
+### 2026-12-20 — Full cloud deployment live (Vercel + Render + MongoDB Atlas)
+- Status: DONE (awaiting one-time Atlas demo-data seed by user)
+- Achieved:
+  - **Vercel Frontend (`https://annyojak.vercel.app`):** Project `annyojak` (`prj_F8Jp2c4alK3UftjgFTjjIZlBsnzx`, `PushkarWorkspace`) linked to `PushkarNagarmote-stack/AnnYojak` (`rootDirectory: "frontend"`, branch `main`); configured `VITE_API_BASE_URL=https://annyojak-api.onrender.com/api` and `VITE_DEMO_MODE=true`; production deploy `dpl_DYVc7B7bvryuUEqFVbNvmCMbuQp2` is `READY`.
+  - **Render Backend (`https://annyojak-api.onrender.com`):** Service `srv-dcjqec2vcj2c73erb430` live on Python `3.12.8` + Gunicorn (`--workers 1`), `DEMO_MODE=true`, `CORS_ORIGINS=https://annyojak.vercel.app`, connected to **MongoDB Atlas (`annyojak`, AWS Mumbai `ap-south-1`, M0 free tier)**.
+  - Diagnosed and resolved Render build typo (`gunicornpip` → `pip install -r requirements.txt && pip install gunicorn`) and Atlas auth error (`OperationFailure` → password reset & updated `MONGO_URI`).
+  - Added Live Demo & Render API badges and live URL link to `README.md`.
+- Files created/modified/deleted:
+  - Modified: `README.md`, `docs/Memory.md`
+- Tests/checks run and actual results:
+  - `GET https://annyojak-api.onrender.com/api/health` (Origin `https://annyojak.vercel.app`): PASS — HTTP `200`, `status: "ok"`, `database.connected: true`, `database.database: "annyojak"`, `demo_mode: true`, `access-control-allow-origin: https://annyojak.vercel.app`.
+  - `GET https://annyojak-api.onrender.com/api/urgency/rules`: PASS — HTTP `200` (full deterministic rules JSON).
+  - `GET https://annyojak.vercel.app/`: PASS — HTTP `200` (public, no SSO login wall).
+  - `POST https://annyojak-api.onrender.com/api/auth/demo-login`: HTTP `404` (`No active seeded demo account found for role DONOR. Run the seed script first.`) — confirms Atlas is reachable and empty, ready for one-time `seed/run_seed.py --reset`.
+- Bugs/blockers:
+  - None open. Only remaining user step: run `seed\run_seed.py --reset` against Atlas URI from local PowerShell to populate demo accounts/batches.
+- Decisions/assumptions:
+  - Used `--workers 1` on Render Free tier (`0.1 CPU / 512 MB`) to avoid transient worker restarts.
+  - Enabled `DEMO_MODE=true` / `VITE_DEMO_MODE=true` per user choice for hackathon judging; set both to `false` for public non-demo production.
+- Remaining tasks:
+  - User seeds MongoDB Atlas once locally; optional warm-up hit to `/api/health` before pitching (Render Free spins down after idle).
+- Next step: Run `seed\run_seed.py --reset` against Atlas URI and test 1-click Demo Login on `https://annyojak.vercel.app`.
+
 ## 9. Required dated update template
 Append after every meaningful work session:
 
