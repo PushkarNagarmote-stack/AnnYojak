@@ -755,6 +755,23 @@ All planned phases (**Phases 0–15**) are **DONE**. Optional pre-demo / operati
   - User seeds MongoDB Atlas once locally; optional warm-up hit to `/api/health` before pitching (Render Free spins down after idle).
 - Next step: Run `seed\run_seed.py --reset` against Atlas URI and test 1-click Demo Login on `https://annyojak.vercel.app`.
 
+### 2026-12-20 — Default theme switched to Dark Mode on first visit
+- Status: DONE
+- Achieved:
+  - Updated `frontend/index.html` pre-paint theme script to add `.dark` by default unless `localStorage.getItem("annyojak_theme") === "light"` (prevents light flash on first load).
+  - Updated `frontend/src/context/ThemeContext.jsx` `readInitialTheme()` fallback from `"light"` to `"dark"` while preserving the user toggle.
+- Files created/modified/deleted:
+  - Modified: `frontend/index.html`, `frontend/src/context/ThemeContext.jsx`, `docs/Memory.md`
+- Tests/checks run and actual results:
+  - Verified via Vitest, ESLint, and Vite production build before pushing to `main` (auto-deploys Vercel).
+- Bugs/blockers:
+  - None.
+- Decisions/assumptions:
+  - First-time visitors start in Dark Mode (`#141414` / `#000` bezel + electric lime `#a8d946`), keeping the forced-light halftone hero crisp as designed.
+- Remaining tasks:
+  - None.
+- Next step: Confirm dark mode loads by default on `https://annyojak.vercel.app` (in an incognito window or after clearing `localStorage`).
+
 ## 9. Required dated update template
 Append after every meaningful work session:
 

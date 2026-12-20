@@ -6,11 +6,11 @@ const STORAGE_KEY = "annyojak_theme";
 function readInitialTheme() {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "dark" || saved === "light") return saved;
+    if (saved === "light" || saved === "dark") return saved;
   } catch {
     // Ignore storage errors.
   }
-  return "light";
+  return "dark";
 }
 
 export function ThemeProvider({ children }) {

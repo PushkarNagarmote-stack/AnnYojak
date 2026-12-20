@@ -17,10 +17,12 @@
     <script>
       (function () {
         try {
-          if (localStorage.getItem("annyojak_theme") === "dark") {
+          if (localStorage.getItem("annyojak_theme") !== "light") {
             document.documentElement.classList.add("dark");
           }
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.classList.add("dark");
+        }
       })();
     </script>
   </head>
