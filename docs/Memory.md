@@ -797,24 +797,38 @@ All planned phases (**Phases 0–15**) are **DONE**. Optional pre-demo / operati
 - Next step: Run `seed\run_seed.py --reset` against Atlas URI and test 1-click Demo Login on `https://annyojak.vercel.app`.
 
 ### 2026-12-20 — Automatic one-time demo seeding inside `/api/auth/demo-login`
-- Status: DONE (pushing to `main` for Render auto-deploy & live Atlas verification)
+- Status: DONE (live-verified on Render + MongoDB Atlas + Vercel)
 - Achieved:
   - Added `DEMO_AUTO_SEED` (default `true`, only active when `DEMO_MODE=true`) and `DEMO_SEED_24H` (default `false`) in `backend/app/config.py`.
   - Updated `demo_login()` in `backend/app/routes/auth.py` with thread-safe (`_AUTO_SEED_LOCK`) lazy one-time auto-seeding via `seed_database(db, demo_mode=True, reset_demo=False, demo_24h=...)` strictly when zero `is_demo: true` users exist — so a fresh empty MongoDB Atlas deployment self-initializes indexes and all demo accounts/batches on first demo login while respecting intentional admin deactivation of existing demo users.
   - Added 2 new real-MongoDB tests in `backend/tests/test_phase2_api.py` (`test_demo_login_auto_seeds_empty_db_and_respects_deactivation`, `test_demo_login_does_not_auto_seed_when_disabled`).
-  - Updated `README.md` pytest badge to `45/45`.
+  - Updated `README.md` pytest badge to `45/45` and pushed commit `d310e27` to `main` (Render auto-deployed cleanly).
 - Files created/modified/deleted:
   - Modified: `backend/app/config.py`, `backend/app/routes/auth.py`, `backend/tests/test_phase2_api.py`, `README.md`, `docs/Memory.md`
 - Tests/checks run and actual results:
   - `backend\.venv\Scripts\python -m pytest -c backend/pytest.ini -v`: PASS — **45 passed in 47.33s, 0 warnings**.
+  - Live Render (`https://annyojak-api.onrender.com/api`) & Vercel (`https://annyojak.vercel.app`) end-to-end audit (2026-12-21T00:16 IST):
+    - `GET /api/health` (Origin `https://annyojak.vercel.app`): HTTP `200`, `status: "ok"`, `database.connected: true`, `demo_mode: true`, exact CORS header.
+    - `POST /api/auth/demo-login` (`DONOR`, `RECIPIENT`, `ADMIN`): ALL HTTP `200` with exact CORS header (`Spice Courtyard Kitchen`, `Aasha Community Kitchen`, `AnnYojak Coordination Desk`); invalid role `SUPERADMIN` blocked (`HTTP 400`).
+    - `GET /api/batches` (Donor): `4` batches (`Cooked Veg Biryani Trays` `CRITICAL(95)`, `Evening Khichdi Prep` `DRAFT`, `Paneer Gravy` & `Dal Tadka` `EXPIRED`).
+    - Expiry lock (`POST /api/batches/<expired>/matches`): HTTP `409` (expected).
+    - Late-night matching (`00:16 IST` on `Cooked Veg Biryani Trays`, `16.6m` left): `evaluated=12, eligible=0, excluded=12` (honest operating-hours + short-deadline filtering).
+    - `GET /api/me` + `GET /api/recipients/offers` (Recipient): `150/200 meals`, `07:00–22:00`, `0` offers assigned to Aasha (seeded sandwich offer belongs to Ankur Youth Hostel Mess).
+    - `GET /api/admin/summary`: `total=8, active=3, urgent=3, expired=2, delivered=2`.
+    - `GET /api/map/active`: `donors=6, recipients=11, active_batches=3`, privacy check PASS (zero `email`/`phone`/`password_hash` keys).
+    - `GET /api/admin/export/batches`: HTTP `200`, `1804` bytes CSV (minor harmless header quirk: `text/csv; charset=utf-8; charset=utf-8`).
+    - `GET /api/ai/status`: `configured: true`, `provider: "gemini"`, `model: "gemini-3.5-flash-lite"`, both `gemini` and `groq` ready (`fallback_mode: "standby"`).
+    - Vercel SPA routes (`/`, `/login`, `/login?mode=register`, `/donor`, `/recipient`, `/admin`, `/map`, `/tracking`): ALL HTTP `200`; live bundle `index-iScOpyeN.js` confirms Dark Mode default script, `Escape` dropdown fix, and Render API URL wiring.
+    - Authenticated Chrome browser QA subagent hit `RESOURCE_EXHAUSTED (429)` quota; all checks above verified via live HTTP/JSON calls.
 - Bugs/blockers:
-  - Waiting on Render auto-deploy after push to verify all 3 live demo logins against MongoDB Atlas.
+  - No blocker on Demo Logins (all 3 work live!).
+  - **Evaluator timing note:** Demo batches age in real time; `Dal Tadka` already expired and `Cooked Veg Biryani Trays` had `16.6m` left at `00:16 IST`. Re-seed (`seed\run_seed.py --reset`, optionally `--demo-24h` late at night) right before evaluator sessions so fresh active batches exist, and ping `/api/health` ~1 min early to wake Render Free tier.
 - Decisions/assumptions:
   - Preserved `DEMO_MODE=false` as the safe `render.yaml` Blueprint default; auto-seed can never fire when `DEMO_MODE=false` (`403` returned before DB lookup).
   - Kept `DEMO_SEED_24H` default `false` so authentic operating-hours enforcement remains intact; operators can set `DEMO_SEED_24H=true` on Render if evaluators test late at night (22:00–07:00 IST).
 - Remaining tasks:
-  - Verify live Render deploy seeds MongoDB Atlas and test `DONOR`, `RECIPIENT`, and `ADMIN` Demo Logins + live dashboards on `https://annyojak.vercel.app`.
-- Next step: Push to `main`, wait for Render deploy, and probe all 3 demo roles live.
+  - Optional: re-seed Atlas with fresh deadlines right before evaluation; optional manual browser click-through in Chrome; optional minor cleanup of duplicated `charset=utf-8` on CSV `Content-Type` header.
+- Next step: Share `https://annyojak.vercel.app` with evaluators (ping `/api/health` first and refresh seed timestamps if needed).
 
 ## 9. Required dated update template
 Append after every meaningful work session:
